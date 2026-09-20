@@ -1,13 +1,15 @@
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
+import generateUid from '@/util/generate-uid'
 import setUrlQueryParam from '@/util/set-url-query-param'
 import type { RootState } from '../types'
 import type {
   WebcamsState,
   LegacyCamerasState,
   LegacyCameraType,
-  DatabaseWebcamConfig
+  DatabaseWebcamConfig,
+  DatabaseWebcamsRoot
 } from './types'
 
 const legacyCameraTypeToWebcamService: Record<LegacyCameraType, Moonraker.Webcam.Service> = {
@@ -22,6 +24,9 @@ const mjpegstreamerServices = new Set<Moonraker.Webcam.Service>([
   'mjpegstreamer-adaptive'
 ])
 
+const webcamItemKey = (uid: string) =>
+  `${Globals.MOONRAKER_DB.fluidd.ROOTS.webcams.name}.items.${uid}`
+
 export const actions = {
   async reset({ commit }) {
     commit('setReset')
@@ -31,8 +36,18 @@ export const actions = {
     SocketActions.serverWebcamsList()
   },
 
-  async initWebcams({ commit }, payload: { activeWebcam?: string }) {
+  async initWebcams({ commit }, payload: DatabaseWebcamsRoot) {
     commit('setInitWebcams', payload)
+
+    const webcams = Object.values(payload.items ?? {})
+
+    // Seeds the list from our own database root for a Moonraker without the
+    // `webcam` component. This root loads before `server.info` reports the
+    // components, so a Moonraker that does have it overwrites this with the
+    // authoritative `server.webcams.list` response moments later.
+    if (webcams.length > 0) {
+      commit('setWebcamsList', { webcams })
+    }
   },
 
   async initLegacyCameras(_, payload: LegacyCamerasState) {
@@ -78,16 +93,38 @@ export const actions = {
     }
   },
 
-  async updateWebcam({ commit }, payload: Moonraker.Webcam.Entry) {
-    commit('setUpdateWebcam', payload)
+  async updateWebcam({ commit, rootGetters }, payload: Moonraker.Webcam.Entry) {
+    if (rootGetters['server/componentSupport']('webcam')) {
+      commit('setUpdateWebcam', payload)
 
-    SocketActions.serverWebcamsWrite(payload)
+      SocketActions.serverWebcamsWrite(payload)
+
+      return
+    }
+
+    // Moonraker builds without the `webcam` component - notably Creality's
+    // nexusp - reject `server.webcams.*` with "Method unimplemented", so keep
+    // webcams in our own database root instead. Moonraker assigns the uid on
+    // write, so we have to mint one here.
+    const webcam: Moonraker.Webcam.Entry = {
+      ...payload,
+      source: 'database',
+      uid: payload.uid || generateUid()
+    }
+
+    commit('setUpdateWebcam', webcam)
+
+    SocketActions.serverDatabasePostItem(webcamItemKey(webcam.uid), webcam)
   },
 
-  async removeWebcam({ commit }, payload: string) {
+  async removeWebcam({ commit, rootGetters }, payload: string) {
     commit('setRemoveWebcam', payload)
 
-    SocketActions.serverWebcamsDelete(payload)
+    if (rootGetters['server/componentSupport']('webcam')) {
+      SocketActions.serverWebcamsDelete(payload)
+    } else {
+      SocketActions.serverDatabaseDeleteItem(webcamItemKey(payload))
+    }
   },
 
   async updateActiveWebcam({ commit, state }, payload: string) {

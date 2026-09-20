@@ -3,6 +3,17 @@ export interface WebcamsState {
   activeWebcam: string
 }
 
+/**
+ * The shape of Fluidd's own `webcams` database root.
+ *
+ * `items` is only populated when Moonraker has no `webcam` component, in which
+ * case Fluidd owns webcam storage itself - see `webcams/updateWebcam`.
+ */
+export interface DatabaseWebcamsRoot {
+  activeWebcam?: string
+  items?: Record<string, Moonraker.Webcam.Entry>
+}
+
 export interface LegacyCamerasState {
   activeCamera: string
   cameras: LegacyCameraConfig[]
