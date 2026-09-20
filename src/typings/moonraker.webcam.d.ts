@@ -38,6 +38,7 @@ declare namespace Moonraker.Webcam {
     | 'iframe'
     | 'hlsstream'
     | 'webrtc-camerastreamer'
+    | 'webrtc-creality'
     | 'webrtc-go2rtc'
     | 'webrtc-mediamtx'
     | 'uv4l-mjpeg'
