@@ -2,6 +2,7 @@ import Vue from 'vue'
 import type { GetterTree } from 'vuex'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
+import { formatCrealityError } from '@/util/creality'
 import getFilePaths from '@/util/get-file-paths'
 import getMcusFromConfig from '@/util/get-klipper-mcus-from-config'
 import getKlipperType from '@/util/get-klipper-type'
@@ -89,10 +90,10 @@ export const getters = {
     // is refreshed while klipper is down - the webhook data maybe invalid
     // but the printer info should be good.
     if (state.info?.state_message) {
-      return state.info.state_message.trim()
+      return formatCrealityError(state.info.state_message.trim())
     }
     if (state.printer.webhooks.state_message) {
-      return state.printer.webhooks.state_message.trim()
+      return formatCrealityError(state.printer.webhooks.state_message.trim())
     }
     return 'Unknown'
   },
@@ -262,6 +263,12 @@ export const getters = {
 
     if (typeof layerFromPrintStats === 'number') {
       return layerFromPrintStats
+    }
+
+    const layerFromVirtualSdcard = state.printer.virtual_sdcard?.layer
+
+    if (typeof layerFromVirtualSdcard === 'number' && layerFromVirtualSdcard >= 0) {
+      return layerFromVirtualSdcard + 1
     }
 
     const printerFile: AppFileWithMeta | undefined = getters.getPrinterFile

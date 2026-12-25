@@ -3,6 +3,7 @@ import { takeRightWhile } from 'lodash-es'
 import type { ActionTree } from 'vuex'
 import { SocketActions } from '@/api/socketActions'
 import { Globals } from '@/globals'
+import { formatCrealityError } from '@/util/creality'
 import type { RootState } from '../types'
 import type {
   ConsoleEntry,
@@ -87,7 +88,7 @@ export const actions = {
   async onGcodeStore({ commit, dispatch }, payload: Moonraker.DataStore.GcodeStoreResponse) {
     if (payload && payload.gcode_store) {
       const entries = payload.gcode_store.map((entry, index): ConsoleEntry => {
-        const message = Globals.CONSOLE_RECEIVE_PREFIX + entry.message
+        const message = Globals.CONSOLE_RECEIVE_PREFIX + formatCrealityError(entry.message)
 
         const type =
           entry.type === 'response' && entry.message.startsWith('// action:')

@@ -161,6 +161,8 @@ declare namespace Klipper {
 
       beacon: BeaconState
 
+      motor_music: MotorMusicState
+
       mmu: MmuState
 
       mmu_leds: MmuLedsState
@@ -553,6 +555,12 @@ declare namespace Klipper {
     is_active: boolean
     file_position: number
     file_size: number
+    /** Creality only: 0-based index, -1 before the first layer */
+    layer?: number
+  }
+
+  export interface MotorMusicState {
+    status: boolean
   }
 
   export interface ZThermalAdjustState {

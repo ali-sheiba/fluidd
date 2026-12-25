@@ -4,6 +4,7 @@ import type _Vue from 'vue'
 import type { TypedStore } from '@/store'
 import abortSignalAny from '@/util/abort-signal-any'
 import type { MoonrakerError } from '@/util/is-moonraker-error'
+import parseMoonrakerJson from '@/util/parse-moonraker-json'
 import probeHttpEndpoint from '@/util/probe-http-endpoint'
 
 const LOG_PREFIX = '[WEBSOCKET]'
@@ -175,7 +176,7 @@ export class WebSocketClient {
         this.armPingTimer()
 
         // Parse the data packet.
-        const socketResponse = JSON.parse(message.data) as SocketResponse
+        const socketResponse = parseMoonrakerJson(message.data) as SocketResponse
 
         if ('id' in socketResponse) {
           const request = this.requests.get(socketResponse.id)

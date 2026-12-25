@@ -5,6 +5,7 @@ import { SocketActions } from '@/api/socketActions'
 import { EventBus } from '@/eventBus'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
+import { formatCrealityError } from '@/util/creality'
 import {
   isMoonrakerClientError,
   isMoonrakerNotFoundError,
@@ -265,7 +266,8 @@ export const actions = {
    */
   async onSocketError({ state, commit }, payload: MoonrakerError) {
     if (state.status === 'ready' && isMoonrakerClientError(payload)) {
-      const message = tryGetErrorMessageFromJson(payload.message) || payload.message
+      const message =
+        tryGetErrorMessageFromJson(payload.message) || formatCrealityError(payload.message)
 
       EventBus.$emit(message, { type: 'error' })
     } else if (payload.code === 503) {
@@ -311,7 +313,7 @@ export const actions = {
   ) {
     dispatch(
       'console/onAddConsoleEntry',
-      { message: `${Globals.CONSOLE_RECEIVE_PREFIX}${payload}` },
+      { message: `${Globals.CONSOLE_RECEIVE_PREFIX}${formatCrealityError(payload)}` },
       { root: true }
     )
   },

@@ -8,6 +8,8 @@ declare namespace Moonraker.Server {
     warnings: string[]
     websocket_count: number
     moonraker_version: string
+    /** Only sent by nexusp, Creality's reimplementation of Moonraker */
+    nexusp_version?: string
     missing_klippy_requirements: string[]
     api_version: number[]
     api_version_string: string

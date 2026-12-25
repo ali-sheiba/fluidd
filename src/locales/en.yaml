@@ -1544,3 +1544,26 @@ app:
     tooltip:
       restore_backup: Restore Backup
       delete_backup: Delete Backup
+  creality:
+    btn:
+      check_bed_tilt: Check Bed Tilt
+      discard: Discard
+      unfinished_print: Unfinished Print
+      wipe_nozzle: Wipe Nozzle
+    label:
+      light: Light
+      motor_sound: Motor Sounds
+    msg:
+      confirm_bed_tilt: >-
+        The printer will move and touch the bed. Make sure the bed is empty. The
+        result shows in the console.
+      confirm_resume: >-
+        "%{filename}" did not finish. Resume only if the part is still stuck to
+        the bed. The printer will heat up and move.
+      confirm_wipe_nozzle: >-
+        The printer will heat the nozzle, move and touch the bed. Make sure the
+        bed is empty.
+      no_unfinished_print: There is no unfinished print
+      printer_error: 'Printer error %{key} (type %{code})'
+    title:
+      creality: Creality

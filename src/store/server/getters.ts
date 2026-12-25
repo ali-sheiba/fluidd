@@ -22,6 +22,13 @@ export const getters = {
   },
 
   /**
+   * Indicates if the server is nexusp, Creality's reimplementation of Moonraker
+   */
+  getIsNexusp: (state): boolean => {
+    return state.info.nexusp_version != null
+  },
+
+  /**
    * Return a list of services.
    * (will come from state.system_info with a moonraker update..)
    */

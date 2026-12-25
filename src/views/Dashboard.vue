@@ -40,6 +40,7 @@ import BeaconCard from '@/components/widgets/beacon/BeaconCard.vue'
 import BedMeshCard from '@/components/widgets/bedmesh/BedMeshCard.vue'
 import CameraCard from '@/components/widgets/camera/CameraCard.vue'
 import ConsoleCard from '@/components/widgets/console/ConsoleCard.vue'
+import CrealityCard from '@/components/widgets/creality/CrealityCard.vue'
 import GcodePreviewCard from '@/components/widgets/gcode-preview/GcodePreviewCard.vue'
 import JobQueueCard from '@/components/widgets/job-queue/JobQueueCard.vue'
 import JobsCard from '@/components/widgets/jobs/JobsCard.vue'
@@ -77,6 +78,7 @@ import type { LayoutConfig, LayoutContainer } from '@/store/layout/types'
     SensorsCard,
     RunoutSensorsCard,
     BeaconCard,
+    CrealityCard,
     AfcCard
   }
 })
@@ -136,6 +138,10 @@ export default class Dashboard extends Mixins(StateMixin) {
 
   get supportsBeacon(): boolean {
     return this.$typedGetters['printer/getSupportsBeacon']
+  }
+
+  get supportsCreality(): boolean {
+    return this.$typedGetters['server/getIsNexusp']
   }
 
   get supportsRunoutSensors(): boolean {
@@ -231,6 +237,7 @@ export default class Dashboard extends Mixins(StateMixin) {
     if (item.id === 'retract-card' && !this.firmwareRetractionEnabled) return true
     if (item.id === 'bed-mesh-card' && !this.supportsBedMesh) return true
     if (item.id === 'beacon-card' && !this.supportsBeacon) return true
+    if (item.id === 'creality-card' && !this.supportsCreality) return true
     if (item.id === 'runout-sensors-card' && !this.supportsRunoutSensors) return true
     if (item.id === 'spoolman-card' && !this.supportsSpoolman) return true
     if (item.id === 'mmu-card' && !this.supportsMmu) return true

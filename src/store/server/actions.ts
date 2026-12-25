@@ -104,11 +104,14 @@ export const actions = {
       }
     }
 
-    if (payload.components.length > 0 && state.info.components.length === 0) {
+    const shouldInitComponents = payload.components.length > 0 && state.info.components.length === 0
+
+    // Commit first: components read the server info while they init.
+    commit('setServerInfo', payload)
+
+    if (shouldInitComponents) {
       dispatch('initComponents', payload)
     }
-
-    commit('setServerInfo', payload)
 
     if (klippyStateChanged) {
       dispatch('extensions/onKlippyStateChanged', undefined, { root: true })

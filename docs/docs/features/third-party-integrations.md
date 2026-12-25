@@ -120,6 +120,22 @@ alternative firmware.
 For the full feature reference, see the
 [Kalico documentation](https://docs.kalico.gg).
 
+## Creality K1C 2025
+
+The K1C 2025 firmware runs `nexusp`, Creality's own replacement for Moonraker.
+Fluidd detects it automatically and shows a Creality card on the dashboard with:
+
+- A switch for the chamber light
+- A switch for the motor sounds
+- Buttons to wipe the nozzle and check the bed tilt
+- A button to find a print cut short by a power loss, then resume or discard it
+- The error reported by the printer, if any
+
+The light and the printer error use Creality's own service on port 9999, which
+browsers block when Fluidd is served over HTTPS.
+
+For the camera, see [camera types](cameras.md).
+
 ## Companion Services
 
 ### Spoolman

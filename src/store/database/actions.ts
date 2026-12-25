@@ -8,8 +8,11 @@ export const actions = {
     commit('setReset')
   },
 
-  async init() {
-    SocketActions.serverDatabaseList()
+  async init({ rootGetters }) {
+    // nexusp has the component, but rejects `server.database.list`
+    if (!rootGetters['server/getIsNexusp']) {
+      SocketActions.serverDatabaseList()
+    }
   },
 
   async onServerDatabaseList({ commit }, payload: DatabaseInfo) {
